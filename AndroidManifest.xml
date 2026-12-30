@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.defha.livevideowallpaper">
+
+    <!-- Normal (install-time) permission, granted automatically with no
+         prompt and no access to files or private data. It is used only
+         when the user explicitly chooses "reset and show the screen
+         choice again": WallpaperManager.clear(...) returns the current
+         wallpaper to the system default so the system live-wallpaper
+         setter shows the home/lock/both destination choice again. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
+    <!-- 3.2 floating themed status bar (optional, off by default):
+         SYSTEM_ALERT_WINDOW is the special "draw over other apps"
+         access the user grants in system settings; it only draws our
+         themed bar over the system status bar. FOREGROUND_SERVICE +
+         SPECIAL_USE keep that bar alive reliably (with a visible low
+         notification). RECEIVE_BOOT_COMPLETED restarts it after reboot
+         only if the user left it enabled. ACCESS_NETWORK_STATE /
+         ACCESS_WIFI_STATE are normal permissions used to read the real
+         connection type/signal for the bar's icons. VIBRATE (normal)
+         is the optional light tick when the panel opens/closes. The
+         foreground notification is minimum-importance and silent. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- 3.3 themed shade quick tiles: FLASHLIGHT (normal) for the torch
+         tile; WRITE_SETTINGS is the special "modify system settings"
+         access the user grants in settings, used only for the shade's
+         rotation toggle and brightness slider. -->
+    <uses-permission android:name="android.permission.FLASHLIGHT" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+
+    <uses-feature
+        android:name="android.software.live_wallpaper"
+        android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:supportsRtl="true"
+        android:allowBackup="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name=".VideoWallpaperService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper" />
+        </service>
+        <!-- Optional notification access, enabled by the user in system
+             settings from the Themes tab. Feeds the themed control
+             panel and the status bar's icons. Data stays in memory
+             only; nothing is saved or sent anywhere. -->
+        <service
+            android:name=".ThemeNotificationListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Optional themed overlays drawn over the system (Themes
+             tab switches, off by default): status bar, round
+             floating button, and the control panel it opens. -->
+        <service
+            android:name=".StatusBarOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Draws a user-enabled themed status bar, floating button and control panel overlay over the system" />
+        </service>
+
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

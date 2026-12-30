@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">خلفية فيديو حية</string>
+    <string name="wallpaper_description">خلفيتان منفصلتان للشاشة الرئيسية وشاشة القفل: فيديو بصوته أو صورة من جهازك، حتى لو كان المعرض لا يدعم تعيين الفيديو كخلفية. عند التعيين اختر «الشاشتان معًا».</string>
+</resources>
